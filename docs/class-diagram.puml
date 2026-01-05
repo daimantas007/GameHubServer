@@ -1,0 +1,84 @@
+@startuml GameHubServer
+
+skinparam classAttributeIconSize 0
+skinparam linetype ortho
+
+' ========== DATABASE TABLES ==========
+
+class Users <<Table>> {
+    +id: Int <<PK>>
+    +username: String <<unique>>
+    +passwordHash: String
+    +role: String
+    +createdAt: Long
+}
+
+class Favorites <<Table>> {
+    +id: Int <<PK>>
+    +userId: Int <<FK>>
+    +igdbGameId: Long
+    +createdAt: Long
+}
+
+' ========== DOMAIN ==========
+
+enum Role {
+    USER
+    ADMIN
+}
+
+class JwtConfig {
+    +makeToken(username, role): String
+    +validateToken(token): Boolean
+}
+
+class IgdbClient {
+    +searchGames(query, limit): List<IgdbGame>
+    +getGamesByIds(ids): List<IgdbGame>
+}
+
+class IgdbGame {
+    +id: Long
+    +name: String
+    +coverUrl: String
+    +rating: Double
+}
+
+' ========== DTOs ==========
+
+class AuthRequest {
+    +username: String
+    +password: String
+}
+
+class AuthResponse {
+    +token: String
+}
+
+class GameDto {
+    +id: Long
+    +name: String
+    +coverUrl: String
+    +rating: Double
+}
+
+class FavoritesResponse {
+    +items: List<GameDto>
+}
+
+' ========== RELATIONSHIPS ==========
+
+Users "1" -- "0..*" Favorites : has >
+Users "1" -- "1" Role : has >
+
+JwtConfig ..> Users : validates
+JwtConfig ..> AuthRequest : receives
+JwtConfig ..> AuthResponse : returns
+
+Favorites ..> IgdbClient : uses to fetch
+IgdbClient ..> IgdbGame : returns
+IgdbGame ..> GameDto : maps to
+
+FavoritesResponse *-- "0..*" GameDto : contains
+
+@enduml

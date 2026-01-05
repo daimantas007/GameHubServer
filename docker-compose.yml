@@ -1,0 +1,28 @@
+services:
+  db:
+    image: postgres:16
+    container_name: gamehub_db
+    environment:
+      POSTGRES_USER: gamehub
+      POSTGRES_PASSWORD: gamehub
+      POSTGRES_DB: gamehub
+      TZ: "Europe/Vilnius"
+      PGTZ: "Europe/Vilnius"
+    command: ["postgres", "-c", "timezone=Europe/Vilnius"]
+    ports:
+      - "5433:5432"
+    volumes:
+      - gamehub_pg:/var/lib/postgresql/data
+
+  pgadmin:
+    image: dpage/pgadmin4:latest
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@example.com
+      PGADMIN_DEFAULT_PASSWORD: admin
+    ports:
+      - "5050:80"
+    depends_on:
+      - db
+volumes:
+  gamehub_pg:
+
